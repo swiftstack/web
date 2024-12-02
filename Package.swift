@@ -13,11 +13,17 @@ let package = Package(
             targets: ["Web"]),
     ],
     dependencies: [
-        .package(name: "Log"),
-        .package(name: "FileSystem"),
-        .package(name: "HTTP"),
-        .package(name: "Crypto"),
-        .package(name: "Test"),
+        .package(
+            name: "FileSystem"),
+        .package(
+            name: "HTTP"),
+        .package(
+            name: "Crypto"),
+        .package(
+            url: "https://github.com/apple/swift-log.git",
+            from: "1.0.0"),
+        .package(
+            name: "Test"),
     ],
     targets: [
         .target(
@@ -25,7 +31,7 @@ let package = Package(
             dependencies: [
                 .target(name: "MVC"),
                 .product(name: "FileSystem", package: "filesystem"),
-                .product(name: "Log", package: "log"),
+                .product(name: "Logging", package: "swift-log"),
             ],
             swiftSettings: swift6),
         .target(

@@ -1,4 +1,3 @@
-import Log
 import HTTP
 @_exported import MVC
 
