@@ -2,8 +2,7 @@ import HTTP
 @_exported import MVC
 
 public protocol Bootstrap {
-    var host: String { get }
-    var port: Int { get }
+    var endpoint: Endpoint { get }
 
     func configure(services: Services) throws
     func configure(application: MVC.Application) throws
@@ -52,6 +51,6 @@ extension HTTP.Application {
 
 extension Server {
     convenience init(from bootstrap: Bootstrap) throws {
-        try self.init(host: bootstrap.host, reusePort: bootstrap.port)
+        try self.init(bootstrap.endpoint)
     }
 }
