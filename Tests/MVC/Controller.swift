@@ -1,4 +1,4 @@
-import Test
+import Testing
 @testable import MVC
 
 protocol StringResult: Inject {
@@ -26,7 +26,8 @@ final class TestServiceFour: ServiceFour {}
 final class TestServiceFive: ServiceFive {}
 final class TestServiceSix: ServiceSix {}
 
-test("Injectable") {
+@Test("Injectable")
+func Injectable() async throws {
     final class TestController: Controller, Inject {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: fetch)
@@ -37,17 +38,18 @@ test("Injectable") {
         }
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = Application()
         try application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         let response = try await application.process(request)
-        expect(try await response.readBody(as: UTF8.self) == "fetch ok")
+        #expect(try await response.readBody(as: UTF8.self) == "fetch ok")
     }
 }
 
-test("InjectService") {
+@Test("InjectService")
+func InjectService() async throws {
     final class TestController: Controller, InjectService {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: fetch)
@@ -64,21 +66,22 @@ test("InjectService") {
         }
     }
 
-    await scope {
-        try Services.shared.register(
+    await #expect(throws: Never.self) {
+        try await Services.shared.register(
             transient: TestServiceOne.self,
             as: (any ServiceOne).self)
 
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         let response = try await application.process(request)
-        expect(try await response.readBody(as: UTF8.self) == "one")
+        #expect(try await response.readBody(as: UTF8.self) == "one")
     }
 }
 
-test("Inject2Services") {
+@Test("Inject2Services")
+func Inject2Services() async throws {
     final class TestController: Controller, Inject2Services {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: fetch)
@@ -100,24 +103,25 @@ test("Inject2Services") {
         }
     }
 
-    await scope {
-        try Services.shared.register(
+    await #expect(throws: Never.self) {
+        try await Services.shared.register(
             transient: TestServiceOne.self,
             as: (any ServiceOne).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceTwo.self,
             as: (any ServiceTwo).self)
 
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         let response = try await application.process(request)
-        expect(try await response.readBody(as: UTF8.self) == "one two")
+        #expect(try await response.readBody(as: UTF8.self) == "one two")
     }
 }
 
-test("Inject3Services") {
+@Test("Inject3Services")
+func Inject3Services() async throws {
     final class TestController: Controller, Inject3Services {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: fetch)
@@ -146,27 +150,28 @@ test("Inject3Services") {
         }
     }
 
-    await scope {
-        try Services.shared.register(
+    await #expect(throws: Never.self) {
+        try await Services.shared.register(
             transient: TestServiceOne.self,
             as: (any ServiceOne).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceTwo.self,
             as: (any ServiceTwo).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceThree.self,
             as: (any ServiceThree).self)
 
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         let response = try await application.process(request)
-        expect(try await response.readBody(as: UTF8.self) == "one two three")
+        #expect(try await response.readBody(as: UTF8.self) == "one two three")
     }
 }
 
-test("Inject4Services") {
+@Test("Inject4Services")
+func Inject4Services() async throws {
     final class TestController: Controller, Inject4Services {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: fetch)
@@ -199,31 +204,32 @@ test("Inject4Services") {
         }
     }
 
-    await scope {
-        try Services.shared.register(
+    await #expect(throws: Never.self) {
+        try await Services.shared.register(
             transient: TestServiceOne.self,
             as: (any ServiceOne).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceTwo.self,
             as: (any ServiceTwo).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceThree.self,
             as: (any ServiceThree).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceFour.self,
             as: (any ServiceFour).self)
 
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         let response = try await application.process(request)
         let body = try await response.readBody(as: UTF8.self)
-        expect(body == "one two three four")
+        #expect(body == "one two three four")
     }
 }
 
-test("Inject5Services") {
+@Test("Inject5Services")
+func Inject5Services() async throws {
     final class TestController: Controller, Inject5Services {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: fetch)
@@ -260,34 +266,35 @@ test("Inject5Services") {
         }
     }
 
-    await scope {
-        try Services.shared.register(
+    await #expect(throws: Never.self) {
+        try await Services.shared.register(
             transient: TestServiceOne.self,
             as: (any ServiceOne).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceTwo.self,
             as: (any ServiceTwo).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceThree.self,
             as: (any ServiceThree).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceFour.self,
             as: (any ServiceFour).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceFive.self,
             as: (any ServiceFive).self)
 
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         let response = try await application.process(request)
         let body = try await response.readBody(as: UTF8.self)
-        expect(body == "one two three four five")
+        #expect(body == "one two three four five")
     }
 }
 
-test("Inject6Services") {
+@Test("Inject6Services")
+func Inject6Services() async throws {
     final class TestController: Controller, Inject6Services {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: fetch)
@@ -328,37 +335,38 @@ test("Inject6Services") {
         }
     }
 
-    await scope {
-        try Services.shared.register(
+    await #expect(throws: Never.self) {
+        try await Services.shared.register(
             transient: TestServiceOne.self,
             as: (any ServiceOne).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceTwo.self,
             as: (any ServiceTwo).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceThree.self,
             as: (any ServiceThree).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceFour.self,
             as: (any ServiceFour).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceFive.self,
             as: (any ServiceFive).self)
-        try Services.shared.register(
+        try await Services.shared.register(
             transient: TestServiceSix.self,
             as: (any ServiceSix).self)
 
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         let response = try await application.process(request)
         let body = try await response.readBody(as: UTF8.self)
-        expect(body == "one two three four five six" )
+        #expect(body == "one two three four five six" )
     }
 }
 
-test("InjectContext") {
+@Test("InjectContext")
+func InjectContext() async throws {
     final class TestController: Controller, InjectService {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: handler)
@@ -375,19 +383,20 @@ test("InjectContext") {
         }
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         request.headers["test context"] = "test context ok"
 
         let response = try await application.process(request)
-        expect(try await response.readBody(as: UTF8.self) == "test context ok")
+        #expect(try await response.readBody(as: UTF8.self) == "test context ok")
     }
 }
 
-test("InjectContextService") {
+@Test("InjectContextService")
+func InjectContextService() async throws {
     final class TestController: Controller, Inject2Services {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: handler)
@@ -407,24 +416,25 @@ test("InjectContextService") {
         }
     }
 
-    await scope {
-        try Services.shared.register(
+    await #expect(throws: Never.self) {
+        try await Services.shared.register(
             transient: TestServiceOne.self,
             as: (any ServiceOne).self)
 
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         request.headers["test context"] = "test context ok"
 
         let response = try await application.process(request)
         let body = try await response.readBody(as: UTF8.self)
-        expect(body == "test context ok one")
+        #expect(body == "test context ok one")
     }
 }
 
-test("ContextResponse") {
+@Test("ContextResponse")
+func ContextResponse() async throws {
     final class TestController: Controller, InjectService {
         static func setup(router: Router<TestController>) throws {
             router.route(get: "/", to: handler)
@@ -442,16 +452,14 @@ test("ContextResponse") {
         }
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/", method: .get)
         request.headers["test context"] = "test context ok"
 
         let response = try await application.process(request)
-        expect(response.headers["controller"] == "ok")
+        #expect(response.headers["controller"] == "ok")
     }
 }
-
-await run()

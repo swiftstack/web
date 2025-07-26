@@ -22,8 +22,6 @@ let package = Package(
         .package(
             url: "https://github.com/apple/swift-log.git",
             from: "1.0.0"),
-        .package(
-            name: "Test"),
     ],
     targets: [
         .target(
@@ -42,6 +40,12 @@ let package = Package(
                 .product(name: "UUID", package: "Crypto"),
             ],
             swiftSettings: swift6),
+        .testTarget(
+            name: "Tests",
+            dependencies: [
+                .target(name: "Web"),
+                .target(name: "MVC"),
+            ]),
     ]
 )
 
@@ -53,37 +57,6 @@ let swift6: [SwiftSetting] = [
     .enableUpcomingFeature("ImplicitOpenExistentials"),
     .enableUpcomingFeature("BareSlashRegexLiterals"),
 ]
-
-// MARK: - tests
-
-testTarget("MVC") { test in
-    test("Application")
-    test("Controller")
-    test("ControllerMiddleware")
-}
-
-testTarget("Web") { test in
-    test("AntiForgeryMiddleware")
-    test("AuthorizationMiddleware")
-    test("CookiesMiddleware")
-    test("UserManager")
-}
-
-func testTarget(_ target: String, task: ((String) -> Void) -> Void) {
-    task { test in addTest(target: target, name: test) }
-}
-
-func addTest(target: String, name: String) {
-    package.targets.append(
-        .executableTarget(
-            name: "Tests/\(target)/\(name)",
-            dependencies: [
-                .target(name: target),
-                .product(name: "Test", package: "test"),
-            ],
-            path: "Tests/\(target)/\(name)",
-            swiftSettings: swift6))
-}
 
 // MARK: - custom package source
 
@@ -97,7 +70,7 @@ extension Package.Dependency {
     enum Source: String {
         case local, remote, github
 
-        static var `default`: Self { .github }
+        static var `default`: Self { .local }
 
         var baseUrl: String {
             switch self {

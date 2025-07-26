@@ -1,8 +1,8 @@
-import Test
+import Testing
 @testable import MVC
 @testable import Web
 
-final class TestController: Controller, InjectService {
+private final class TestController: Controller, InjectService {
     let context: Context
 
     init(_ context: Context) {
@@ -24,38 +24,41 @@ final class TestController: Controller, InjectService {
     }
 }
 
-func makeApplication() throws -> Application {
-    try Services.shared.register(
+func makeApplication() async throws -> Application {
+    try await Services.shared.register(
         singleton: InMemoryCookiesStorage.self,
         as: (any CookiesStorage).self)
 
     let application = Application(middleware: [
         CookiesMiddleware.self,
         AntiForgeryMiddleware.self])
-    try application.addController(TestController.self)
+    try await application.addController(TestController.self)
 
     return application
 }
 
-test("Token") {
-    let application = try makeApplication()
+@Test("Token")
+func Token() async throws {
+    let application = try await makeApplication()
     let request = Request(url: "/", method: .get)
     let response = try await application.process(request)
-    expect(response.status == .ok)
-    expect(try await response.readBody(as: UTF8.self).isEmpty == false)
-    expect(try await response.readBody(as: UTF8.self) != "error")
+    #expect(response.status == .ok)
+    #expect(try await response.readBody(as: UTF8.self).isEmpty == false)
+    #expect(try await response.readBody(as: UTF8.self) != "error")
 }
 
-test("PostWithoutTokens") {
-    let application = try makeApplication()
+@Test("PostWithoutTokens")
+func PostWithoutTokens() async throws {
+    let application = try await makeApplication()
     let request = Request(url: "/", method: .post)
     let response = try await application.process(request)
-    expect(response.status == .badRequest)
-    expect(try await response.readBody(as: UTF8.self).isEmpty)
+    #expect(response.status == .badRequest)
+    #expect(try await response.readBody(as: UTF8.self).isEmpty)
 }
 
-test("PostWithSingleToken") {
-    let application = try makeApplication()
+@Test("PostWithSingleToken")
+func PostWithSingleToken() async throws {
+    let application = try await makeApplication()
 
     let initialResponse = try await application.process(
         Request(url: "/", method: .get))
@@ -64,12 +67,13 @@ test("PostWithSingleToken") {
     request.cookies = initialResponse.cookies.map { $0.cookie }
     let response = try await application.process(request)
 
-    expect(response.status == .badRequest)
-    expect(try await response.readBody(as: UTF8.self).isEmpty)
+    #expect(response.status == .badRequest)
+    #expect(try await response.readBody(as: UTF8.self).isEmpty)
 }
 
-test("PostWithTokens") {
-    let application = try makeApplication()
+@Test("PostWithTokens")
+func PostWithTokens() async throws {
+    let application = try await makeApplication()
 
     let initialResponse = try await application.process(
         Request(url: "/", method: .get))
@@ -79,8 +83,6 @@ test("PostWithTokens") {
     let body = try await initialResponse.readBody(as: UTF8.self)
     request.headers["X-CSRF-Token"] = body
     let response = try await application.process(request)
-    expect(response.status == .ok)
-    expect(try await response.readBody(as: UTF8.self) == "post ok")
+    #expect(response.status == .ok)
+    #expect(try await response.readBody(as: UTF8.self) == "post ok")
 }
-
-await run()

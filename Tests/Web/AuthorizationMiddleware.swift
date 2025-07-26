@@ -1,8 +1,8 @@
-import Test
+import Testing
 @testable import MVC
 @testable import Web
 
-struct TestAuthorization: AuthorizationProtocol, Inject {
+private struct TestAuthorization: AuthorizationProtocol, Inject {
     func authenticate(context: Context) throws {
         switch context.request.url.query {
         case .some(let query) where query["token"] == "a":
@@ -33,7 +33,7 @@ struct TestAuthorization: AuthorizationProtocol, Inject {
     }
 }
 
-final class TestController: Controller, InjectService {
+private final class TestController: Controller, InjectService {
     static var middleware: [any MVC.Middleware.Type] {
         return [AuthorizationMiddleware.self]
     }
@@ -58,33 +58,32 @@ final class TestController: Controller, InjectService {
     }
 }
 
-test("Middleware") {
-    try Services.shared.register(
+@Test("Authorization Middleware")
+func authorizationMiddleware() async throws {
+    try await Services.shared.register(
         transient: TestAuthorization.self,
         as: (any AuthorizationProtocol).self)
 
     let application = Application()
-    try application.addController(TestController.self)
+    try await application.addController(TestController.self)
 
     let userRequest = Request(url: "/user?token=u", method: .get)
     let userResponse = try await application.process(userRequest)
-    expect(userResponse.status == .ok)
-    expect(try await userResponse.readBody(as: UTF8.self) == "user")
+    #expect(userResponse.status == .ok)
+    #expect(try await userResponse.readBody(as: UTF8.self) == "user")
 
     let adminRequest = Request(url: "/admin", method: .get)
     let adminResponse = try await application.process(adminRequest)
-    expect(adminResponse.status == .unauthorized)
-    expect(try await adminResponse.readBody(as: UTF8.self) == "login required")
+    #expect(adminResponse.status == .unauthorized)
+    #expect(try await adminResponse.readBody(as: UTF8.self) == "login required")
 
     let adminRequest2 = Request(url: "/admin?token=u", method: .get)
     let adminResponse2 = try await application.process(adminRequest2)
-    expect(adminResponse2.status == .unauthorized)
-    expect(try await adminResponse2.readBody(as: UTF8.self) == "access denied")
+    #expect(adminResponse2.status == .unauthorized)
+    #expect(try await adminResponse2.readBody(as: UTF8.self) == "access denied")
 
     let adminRequest3 = Request(url: "/admin?token=a", method: .get)
     let adminResponse3 = try await application.process(adminRequest3)
-    expect(adminResponse3.status == .ok)
-    expect(try await adminResponse3.readBody(as: UTF8.self) == "admin")
+    #expect(adminResponse3.status == .ok)
+    #expect(try await adminResponse3.readBody(as: UTF8.self) == "admin")
 }
-
-await run()

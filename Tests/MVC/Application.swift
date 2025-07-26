@@ -1,8 +1,9 @@
-import Test
+import Testing
 @testable import HTTP
 @testable import MVC
 
-test("PartialUrl") {
+@Test("PartialUrl")
+func PartialUrl() async throws {
     final class TestController: Controller, Inject {
         static func setup(router: MVC.Router<TestController>) throws {
             router.route(get: "/:name/id/:number", to: handler)
@@ -18,7 +19,7 @@ test("PartialUrl") {
         }
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = HTTP.Application(basePath: "/api")
         let mvcApplication = MVC.Application(basePath: "/v1")
         try mvcApplication.addController(TestController.self)
@@ -26,11 +27,12 @@ test("PartialUrl") {
 
         let request = Request(url: "/api/v1/news/id/2", method: .get)
         let response = try await application.process(request)
-        expect(response.status == .ok)
+        #expect(response.status == .ok)
     }
 }
 
-test("ConvenienceAPI") {
+@Test("ConvenienceAPI")
+func ConvenienceAPI() async throws {
     final class TestController: Controller, Inject {
         static func setup(router: MVC.Router<TestController>) throws {
             router.route(get: "/test", to: handler)
@@ -41,25 +43,23 @@ test("ConvenienceAPI") {
         }
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = HTTP.Application(basePath: "/api")
         try application.addApplication(basePath: "/v1") { v1 in
             try v1.addController(TestController.self)
         }
         let request = Request(url: "/api/v1/test", method: .get)
         let response = try await application.process(request)
-        expect(response.status == .ok)
+        #expect(response.status == .ok)
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = MVC.Application(basePath: "/api")
         try application.addApplication(basePath: "/v1") { v1 in
             try v1.addController(TestController.self)
         }
         let request = Request(url: "/api/v1/test", method: .get)
         let response = try await application.process(request)
-        expect(response.status == .ok)
+        #expect(response.status == .ok)
     }
 }
-
-await run()

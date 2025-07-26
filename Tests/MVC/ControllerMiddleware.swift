@@ -1,7 +1,8 @@
-import Test
+import Testing
 @testable import MVC
 
-test("Middleware") {
+@Test("Controller Middleware")
+func controllerMiddleware() async throws {
     struct TestMiddleware: MVC.Middleware {
         public static func chain(
             with middleware: @escaping (Context) async throws -> Void
@@ -35,18 +36,19 @@ test("Middleware") {
         }
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/middleware", method: .get)
         let response = try await application.process(request)
 
-        expect(response.headers["Custom-Header"] == "Middleware")
+        #expect(response.headers["Custom-Header"] == "Middleware")
     }
 }
 
-test("MiddlewareOrder") {
+@Test("MiddlewareOrder")
+func MiddlewareOrder() async throws {
     struct FirstMiddleware: MVC.Middleware {
         public static func chain(
             with middleware: @escaping (Context) async throws -> Void
@@ -92,17 +94,15 @@ test("MiddlewareOrder") {
         }
     }
 
-    await scope {
+    await #expect(throws: Never.self) {
         let application = Application()
-        try application.addController(TestController.self)
+        try await application.addController(TestController.self)
 
         let request = Request(url: "/middleware", method: .get)
         let response = try await application.process(request)
 
-        expect(response.headers["FirstMiddleware"] == "true")
-        expect(response.headers["SecondMiddleware"] == "true")
-        expect(response.headers["Middleware"] == "first")
+        #expect(response.headers["FirstMiddleware"] == "true")
+        #expect(response.headers["SecondMiddleware"] == "true")
+        #expect(response.headers["Middleware"] == "first")
     }
 }
-
-await run()
