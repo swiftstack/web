@@ -1,4 +1,4 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.4
 import PackageDescription
 
 let package = Package(
@@ -30,16 +30,14 @@ let package = Package(
                 .target(name: "MVC"),
                 .product(name: "FileSystem", package: "filesystem"),
                 .product(name: "Logging", package: "swift-log"),
-            ],
-            swiftSettings: swift6),
+            ]),
         .target(
             name: "MVC",
             dependencies: [
                 .product(name: "HTTP", package: "http"),
                 .product(name: "SHA1", package: "Crypto"),
                 .product(name: "UUID", package: "Crypto"),
-            ],
-            swiftSettings: swift6),
+            ]),
         .testTarget(
             name: "Tests",
             dependencies: [
@@ -48,15 +46,6 @@ let package = Package(
             ]),
     ]
 )
-
-let swift6: [SwiftSetting] = [
-    .enableUpcomingFeature("ConciseMagicFile"),
-    .enableUpcomingFeature("ForwardTrailingClosures"),
-    .enableUpcomingFeature("ExistentialAny"),
-    .enableUpcomingFeature("StrictConcurrency"),
-    .enableUpcomingFeature("ImplicitOpenExistentials"),
-    .enableUpcomingFeature("BareSlashRegexLiterals"),
-]
 
 // MARK: - custom package source
 
