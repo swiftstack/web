@@ -1,4 +1,4 @@
-public enum Authorization {
+public enum Authorization: Sendable {
     case any
     case user
     case guest

@@ -1,7 +1,7 @@
 import SHA1
 import UUID
 
-public protocol UserRepository {
+public protocol UserRepository: Sendable {
     func get(id: String) throws -> User?
     func add(user: User) throws -> String
     func find(email: String) throws -> User?
@@ -14,7 +14,7 @@ public struct User: UserProtocol {
     public let password: Password
     public var claims: [String]
 
-    public struct Password: Codable {
+    public struct Password: Codable, Sendable {
         let hash: String
         let salt: String
 

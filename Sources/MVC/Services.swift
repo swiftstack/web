@@ -1,4 +1,4 @@
-public class Services {
+public class Services: @unchecked Sendable {
     enum Error: Swift.Error {
         case typeMismatch(type: Any.Type, proto: Any.Type)
         case typeNotFound(Any.Type)
@@ -6,21 +6,21 @@ public class Services {
 
     public static let shared = Services()
 
-    enum Lifetime {
-        case singleton(Any)
-        case transient((Services) throws -> Any)
+    enum Lifetime: Sendable {
+        case singleton(any Sendable)
+        case transient(@Sendable (Services) throws -> any Sendable)
     }
 
-    var values: [Int: Lifetime] = [:]
+    private var values: ThreadsafeDictionary<Int, Lifetime> = .init()
 
     @inline(__always)
-    func id<T>(_ type: T.Type) -> Int {
+    func id<T: Sendable>(_ type: T.Type) -> Int {
         return unsafeBitCast(type, to: Int.self)
     }
 
     // MARK: Singleton
 
-    public func register<T, P>(
+    public func register<T: Sendable, P: Sendable>(
         singleton proto: P.Type,
         _ constructor: () throws -> T
     ) throws {
@@ -30,7 +30,10 @@ public class Services {
         values[id(proto)] = .singleton(instance)
     }
 
-    public func register<T, P>(singleton type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(
+        singleton type: T.Type,
+        as proto: P.Type
+    ) throws
         where T: Inject
     {
         guard let instance = try T() as? P else {
@@ -39,7 +42,7 @@ public class Services {
         values[id(proto)] = .singleton(instance)
     }
 
-    public func register<T, P>(singleton type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(singleton type: T.Type, as proto: P.Type) throws
         where T: InjectService
     {
         let one = try resolve(T.One.self)
@@ -49,7 +52,7 @@ public class Services {
         values[id(proto)] = .singleton(instance)
     }
 
-    public func register<T, P>(singleton type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(singleton type: T.Type, as proto: P.Type) throws
         where T: Inject2Services
     {
         let one = try resolve(T.One.self)
@@ -60,7 +63,7 @@ public class Services {
         values[id(proto)] = .singleton(instance)
     }
 
-    public func register<T, P>(singleton type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(singleton type: T.Type, as proto: P.Type) throws
         where T: Inject3Services
     {
         let one = try resolve(T.One.self)
@@ -72,7 +75,7 @@ public class Services {
         values[id(proto)] = .singleton(instance)
     }
 
-    public func register<T, P>(singleton type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(singleton type: T.Type, as proto: P.Type) throws
         where T: Inject4Services
     {
         let one = try resolve(T.One.self)
@@ -85,7 +88,7 @@ public class Services {
         values[id(proto)] = .singleton(instance)
     }
 
-    public func register<T, P>(singleton type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(singleton type: T.Type, as proto: P.Type) throws
         where T: Inject5Services
     {
         let one = try resolve(T.One.self)
@@ -99,7 +102,7 @@ public class Services {
         values[id(proto)] = .singleton(instance)
     }
 
-    public func register<T, P>(singleton type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(singleton type: T.Type, as proto: P.Type) throws
         where T: Inject6Services
     {
         let one = try resolve(T.One.self)
@@ -117,9 +120,9 @@ public class Services {
 
     // MARK: Transient
 
-    public func register<T, P>(
+    public func register<T: Sendable, P: Sendable>(
         transient proto: P.Type,
-        _ constructor: @escaping () throws -> T
+        _ constructor: @Sendable @escaping () throws -> T
     ) throws {
         guard try constructor() is P else {
             throw Error.typeMismatch(type: T.self, proto: P.self)
@@ -127,7 +130,7 @@ public class Services {
         values[id(proto)] = .transient { _ in return try constructor() }
     }
 
-    public func register<T, P>(transient type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(transient type: T.Type, as proto: P.Type) throws
         where T: Inject
     {
         guard try T() is P else {
@@ -136,7 +139,7 @@ public class Services {
         values[id(proto)] = .transient { _ in return try T() }
     }
 
-    public func register<T, P>(transient type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(transient type: T.Type, as proto: P.Type) throws
         where T: InjectService
     {
         let one = try resolve(T.One.self)
@@ -149,7 +152,7 @@ public class Services {
         }
     }
 
-    public func register<T, P>(transient type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(transient type: T.Type, as proto: P.Type) throws
         where T: Inject2Services
     {
         let one = try resolve(T.One.self)
@@ -163,7 +166,7 @@ public class Services {
         }
     }
 
-    public func register<T, P>(transient type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(transient type: T.Type, as proto: P.Type) throws
         where T: Inject3Services
     {
         let one = try resolve(T.One.self)
@@ -180,7 +183,7 @@ public class Services {
         }
     }
 
-    public func register<T, P>(transient type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(transient type: T.Type, as proto: P.Type) throws
         where T: Inject4Services
     {
         let one = try resolve(T.One.self)
@@ -199,7 +202,7 @@ public class Services {
         }
     }
 
-    public func register<T, P>(transient type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(transient type: T.Type, as proto: P.Type) throws
         where T: Inject5Services
     {
         let one = try resolve(T.One.self)
@@ -220,7 +223,7 @@ public class Services {
         }
     }
 
-    public func register<T, P>(transient type: T.Type, as proto: P.Type) throws
+    public func register<T: Sendable, P: Sendable>(transient type: T.Type, as proto: P.Type) throws
         where T: Inject6Services
     {
         let one = try resolve(T.One.self)
@@ -243,7 +246,7 @@ public class Services {
         }
     }
 
-    public func resolve<P>(_ proto: P.Type) throws -> P {
+    public func resolve<P: Sendable>(_ proto: P.Type) throws -> P {
         guard let lifetime = values[id(proto)] else {
             throw Error.typeNotFound(P.self)
         }
@@ -261,6 +264,27 @@ extension Services.Error: CustomStringConvertible {
             return "type \(type) must conform to \(proto)"
         case .typeNotFound(let type):
             return "type \(type) is not registered"
+        }
+    }
+}
+
+import Synchronization
+
+struct ThreadsafeDictionary<Key, Value>: ~Copyable
+where Key: Hashable & Sendable, Value: Sendable
+{
+    private let dictionary: Mutex<[Key: Value]>
+
+    init(_ dictionary: [Key: Value] = [:]) {
+        self.dictionary = .init(dictionary)
+    }
+
+    subscript(_ key: Key) -> Value? {
+        get {
+            dictionary.withLock { $0[key] }
+        }
+        set {
+            dictionary.withLock { $0[key] = newValue }
         }
     }
 }

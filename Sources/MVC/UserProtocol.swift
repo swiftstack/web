@@ -1,4 +1,4 @@
-public protocol UserProtocol: Codable {
+public protocol UserProtocol: Codable, Sendable {
     var name: String { get }
     var claims: [String] { get }
 }
